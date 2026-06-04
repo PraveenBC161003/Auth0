@@ -1,0 +1,27 @@
+# --- Secrets (never commit these) ---
+.env
+.env.*
+!.env.example          # keep the example file — it has no real values
+
+# --- Python bytecode ---
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# --- Virtual environment ---
+venv/
+.venv/
+env/
+
+# --- Test & cache ---
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log

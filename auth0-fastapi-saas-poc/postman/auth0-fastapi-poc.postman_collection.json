@@ -1,0 +1,178 @@
+{
+  "info": {
+    "name": "Auth0 FastAPI SaaS POC",
+    "description": "Complete Postman collection for Auth0 + FastAPI POC covering all 6 demos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "auth0_domain", "value": "dev-nyfx21r8hkyvskkf.us.auth0.com" },
+    { "key": "audience", "value": "https://api.saas-poc.com" },
+    { "key": "access_token", "value": "" },
+    { "key": "m2m_client_id", "value": "YOUR_M2M_CLIENT_ID" },
+    { "key": "m2m_client_secret", "value": "YOUR_M2M_CLIENT_SECRET" }
+  ],
+  "item": [
+    {
+      "name": "Demo 1 - Public vs Protected",
+      "item": [
+        {
+          "name": "GET /public (no token needed)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/public",
+            "description": "Public endpoint — no Authorization header required."
+          }
+        },
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        },
+        {
+          "name": "GET /profile (requires token)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/profile",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "description": "Protected endpoint — requires a valid Auth0 JWT."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Demo 2 - RBAC",
+      "item": [
+        {
+          "name": "GET /cloud (requires read:cloud)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/cloud",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "POST /cloud (requires write:cloud)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/cloud",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "GET /database (requires read:database)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/database",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "POST /database (requires write:database)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/database",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "GET /reports (requires read:reports)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reports",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "GET /admin/users (requires admin:all)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/admin/users",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Demo 3 - Multi-Tenancy",
+      "item": [
+        {
+          "name": "GET /accounts (resolves tenant from org_id)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/accounts",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "description": "Resolves tenant details from org_id claim in the JWT."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Demo 6 - M2M",
+      "item": [
+        {
+          "name": "POST - Get M2M Token from Auth0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('access_token', json.access_token);",
+                  "console.log('M2M token saved to access_token variable');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "https://{{auth0_domain}}/oauth/token",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_id\": \"{{m2m_client_id}}\",\n  \"client_secret\": \"{{m2m_client_secret}}\",\n  \"audience\": \"{{audience}}\",\n  \"grant_type\": \"client_credentials\"\n}"
+            },
+            "description": "Gets an M2M access token using client_credentials flow. Automatically saves it to access_token variable."
+          }
+        },
+        {
+          "name": "GET /workload (M2M only endpoint)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/workload",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "description": "Only accessible with a machine-to-machine token (gty: client-credentials)."
+          }
+        },
+        {
+          "name": "GET /m2m-demo/token",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/m2m-demo/token",
+            "description": "Triggers M2M token fetch from FastAPI side (demo only)."
+          }
+        }
+      ]
+    }
+  ]
+}
